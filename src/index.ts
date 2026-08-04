@@ -11,9 +11,9 @@ import { chatChain } from "./base/chain.js";
 const execFileAsync = promisify(execFile);
 const MAX_DIFF_CHARS = 120_000;
 const COMMIT_MESSAGE_PROMPT = PromptTemplate.fromTemplate(`You are generating a git commit message.
-Return exactly one concise commit message line.
+Return exactly one concise commit message line in Chinese.
 Do not include Markdown, quotes, explanations, alternatives, or code fences.
-Prefer this style when possible: type: short summary
+Prefer this style when possible: 类型: 中文简述
 Use one of these types when appropriate: feat, fix, docs, refactor, test, chore.
 Base the message only on the staged git changes below.
 

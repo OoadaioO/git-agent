@@ -2,6 +2,8 @@
 
 AI-powered git commit helper. The CLI reads staged git changes, asks the configured AI model to generate a one-line commit message, and commits the staged changes.
 
+Generated commit messages are written in Chinese.
+
 ## Usage
 
 ```bash
