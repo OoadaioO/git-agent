@@ -1,0 +1,39 @@
+{
+  "type": "module",
+  "name": "git-agent",
+  "version": "1.0.0",
+  "description": "git helper agent project",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "run": "npx tsc && node dist/index.js",
+    "dev": "npx tsx src/index.ts"
+  },
+  "author": "boxu",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/ali-oss": "^6.23.3",
+    "@types/commander": "^2.12.5",
+    "@types/node": "^26.0.1",
+    "@types/qs": "^6.15.1",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "@langchain/classic": "^1.0.38",
+    "@langchain/community": "^1.1.29",
+    "@langchain/core": "^1.2.1",
+    "@langchain/langgraph": "^1.4.7",
+    "@langchain/ollama": "^1.3.0",
+    "@langchain/openai": "^1.5.3",
+    "@langchain/textsplitters": "^1.0.1",
+    "ali-oss": "^6.23.0",
+    "axios": "^1.18.1",
+    "commander": "^15.0.0",
+    "deepagents": "^1.10.5",
+    "dotenv": "^17.4.2",
+    "langchain": "^1.5.2",
+    "pdf-parse": "^2.4.5",
+    "qs": "^6.15.3",
+    "zod": "^4.4.3"
+  }
+}
