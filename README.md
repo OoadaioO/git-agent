@@ -21,6 +21,28 @@ git add .
 
 Then run `git-agent` again.
 
+## Model Provider
+
+Default provider is `ollama`.
+Legacy env vars `OLLAMA_HOST` and `OLLAMA_MODEL` are still supported.
+
+### Ollama
+
+```bash
+GIT_AGENT_PROVIDER=ollama
+GIT_AGENT_MODEL=llama3.2
+GIT_AGENT_URL=http://127.0.0.1:11434
+```
+
+### OpenAI
+
+```bash
+GIT_AGENT_PROVIDER=openai
+GIT_AGENT_MODEL=gpt-4o-mini
+GIT_AGENT_URL=https://api.openai.com/v1
+GIT_AGENT_API_KEY=your-api-key
+```
+
 ## Build
 
 Install dependencies, then build the TypeScript source:

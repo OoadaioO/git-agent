@@ -1,34 +1,40 @@
 import { ChatOllama } from "@langchain/ollama";
-import { chatModel, ocrModel, ollamaHost } from "./env.js";
 import { ChatOpenAI } from "@langchain/openai";
+import { getApiKey, getBaseUrl, getModelName, getProvider } from "./env.js";
 
-// export const chat = new ChatOllama({
-//   baseUrl: ollamaHost,
-//   model: chatModel,
-//   temperature: 0,
-//   think: false,
-// });
+function normalizeOllamaBaseUrl(baseUrl: string) {
+  return baseUrl.replace(/\/v1\/?$/, "");
+}
 
-export const chat = new ChatOpenAI({
-  model: chatModel,
-  temperature: 0,
-  maxTokens: undefined,
-  timeout: undefined,
-  maxRetries: 2,
-  apiKey: "123",
-  configuration: {
-    baseURL: ollamaHost,
-  },
-});
+export function createChatModel() {
+  const provider = getProvider();
+  const model = getModelName();
+  const baseUrl = getBaseUrl();
 
-export const ocrChat = new ChatOpenAI({
-  model: ocrModel,
-  temperature: 0,
-  maxTokens: undefined,
-  timeout: undefined,
-  maxRetries: 2,
-  apiKey: "123",
-  configuration: {
-    baseURL: ollamaHost,
-  },
-});
+  if (provider === "openai") {
+    const apiKey = getApiKey();
+    if (!apiKey) {
+      throw new Error(
+        "Missing required environment variable for OpenAI provider: GIT_AGENT_API_KEY or OPENAI_API_KEY",
+      );
+    }
+
+    return new ChatOpenAI({
+      model,
+      temperature: 0,
+      maxRetries: 2,
+      apiKey,
+      configuration: baseUrl ? { baseURL: baseUrl } : undefined,
+    });
+  }
+
+  const ollamaBaseUrl = baseUrl ? normalizeOllamaBaseUrl(baseUrl) : "http://127.0.0.1:11434";
+
+  return new ChatOllama({
+    model,
+    temperature: 0,
+    baseUrl: ollamaBaseUrl,
+  });
+}
+
+export const chat = createChatModel();
