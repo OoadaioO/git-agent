@@ -5,12 +5,11 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
 import { Command } from "commander";
-import { PromptTemplate } from "@langchain/core/prompts";
-import { chatChain } from "./base/chain.js";
 
 const execFileAsync = promisify(execFile);
 const MAX_DIFF_CHARS = 120_000;
-const COMMIT_MESSAGE_PROMPT = PromptTemplate.fromTemplate(`You are generating a git commit message.
+const MIN_NODE_MAJOR = 20;
+const COMMIT_MESSAGE_PROMPT = `You are generating a git commit message.
 Return exactly one concise commit message line in Chinese.
 Do not include Markdown, quotes, explanations, alternatives, or code fences.
 Prefer this style when possible: 类型: 中文简述
@@ -21,11 +20,12 @@ Staged diff stat:
 {stat}
 
 Staged diff:
-{diff}`);
+{diff}`;
 
 type CliOptions = {
   debug?: boolean;
   dryRun?: boolean;
+  noVerify?: boolean;
 };
 
 type GitResult = {
@@ -50,6 +50,19 @@ function debugLog(enabled: boolean, label: string, value?: unknown) {
 
 function resolveTargetPath(inputPath?: string) {
   return resolve(inputPath ?? process.cwd());
+}
+
+function assertSupportedNodeVersion() {
+  const major = Number(process.versions.node.split(".")[0]);
+
+  if (major >= MIN_NODE_MAJOR) {
+    return;
+  }
+
+  throw new Error(
+    `git-agent requires Node.js ${MIN_NODE_MAJOR} or newer. Current Node.js version is ${process.version}. ` +
+      "If this only happens inside git hooks, make sure the hook PATH uses the same Node.js version as your shell, or run `git-agent --no-verify` when you intentionally want to skip hooks.",
+  );
 }
 
 async function runGit(
@@ -118,11 +131,10 @@ function truncateDiff(diff: string) {
   return `${diff.slice(0, MAX_DIFF_CHARS)}\n\n[Diff truncated to ${MAX_DIFF_CHARS} characters]`;
 }
 
-async function buildCommitPrompt(stat: string, diff: string) {
-  return COMMIT_MESSAGE_PROMPT.format({
-    stat: stat || "(no stat output)",
-    diff: diff || "(no diff output)",
-  });
+function buildCommitPrompt(stat: string, diff: string) {
+  return COMMIT_MESSAGE_PROMPT
+    .replace("{stat}", stat || "(no stat output)")
+    .replace("{diff}", diff || "(no diff output)");
 }
 
 function sanitizeCommitMessage(response: string) {
@@ -155,10 +167,11 @@ async function generateCommitMessage(
   diff: string,
   debug: boolean,
 ) {
-  const prompt = await buildCommitPrompt(stat, diff);
+  const prompt = buildCommitPrompt(stat, diff);
   debugLog(debug, "ai prompt", prompt);
 
   try {
+    const { chatChain } = await import("./base/chain.js");
     const response = await chatChain.invoke(prompt);
     debugLog(debug, "ai response", response);
     return sanitizeCommitMessage(String(response));
@@ -171,9 +184,17 @@ async function generateCommitMessage(
 async function commitChanges(
   repoRoot: string,
   message: string,
+  noVerify: boolean,
   debug: boolean,
 ) {
-  await runGit(repoRoot, ["commit", "-m", message], debug);
+  const args = ["commit"];
+
+  if (noVerify) {
+    args.push("--no-verify");
+  }
+
+  args.push("-m", message);
+  await runGit(repoRoot, args, debug);
 }
 
 async function main() {
@@ -184,6 +205,7 @@ async function main() {
     .description("git commit helper")
     .argument("[path]", "git repository path")
     .option("--dry-run", "generate and print the commit message without committing")
+    .option("--no-verify", "pass --no-verify to git commit and skip pre-commit/commit-msg hooks")
     .option("-d, --debug", "enable debug output");
 
   program.parse(process.argv);
@@ -195,6 +217,8 @@ async function main() {
   debugLog(debug, "target path", targetPath);
 
   try {
+    assertSupportedNodeVersion();
+
     const repoRoot = await getRepositoryRoot(targetPath, debug);
     debugLog(debug, "repository root", repoRoot);
 
@@ -214,7 +238,7 @@ async function main() {
       return;
     }
 
-    await commitChanges(repoRoot, message, debug);
+    await commitChanges(repoRoot, message, Boolean(options.noVerify), debug);
     console.log(message);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

@@ -10,6 +10,7 @@ Generated commit messages are written in Chinese.
 git-agent
 git-agent ./path/to/repo
 git-agent --dry-run
+git-agent --no-verify
 git-agent --debug
 ```
 
@@ -20,6 +21,17 @@ git add .
 ```
 
 Then run `git-agent` again.
+
+Use `--no-verify` when you intentionally want `git-agent` to skip repository
+`pre-commit` and `commit-msg` hooks:
+
+```bash
+git-agent --no-verify
+```
+
+If hooks fail with syntax errors such as `Unexpected token '??='`, make sure the
+hook environment uses Node.js 20 or newer. `git-agent` and its LangChain
+dependencies require Node.js 20+.
 
 ## Model Provider
 
