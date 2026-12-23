@@ -35,25 +35,22 @@ dependencies require Node.js 20+.
 
 ## Model Provider
 
-Default provider is `ollama`.
-Legacy env vars `OLLAMA_HOST` and `OLLAMA_MODEL` are still supported.
-
-### Ollama
+The CLI uses an OpenAI-compatible API. Configure the model and API key:
 
 ```bash
-GIT_AGENT_PROVIDER=ollama
-GIT_AGENT_MODEL=llama3.2
-GIT_AGENT_URL=http://127.0.0.1:11434
-```
-
-### OpenAI
-
-```bash
-GIT_AGENT_PROVIDER=openai
 GIT_AGENT_MODEL=gpt-4o-mini
-GIT_AGENT_URL=https://api.openai.com/v1
 GIT_AGENT_API_KEY=your-api-key
 ```
+
+To use another OpenAI-compatible service, also set its API root URL (usually ending with `/v1`):
+
+```bash
+GIT_AGENT_MODEL=your-model
+GIT_AGENT_URL=https://your-provider.example.com/v1
+GIT_AGENT_API_KEY=your-api-key
+```
+
+If `GIT_AGENT_URL` is omitted, the default OpenAI endpoint is used. `GIT_AGENT_MODEL` and `GIT_AGENT_API_KEY` are required. For a local service that does not validate authentication, set a non-empty placeholder value such as `GIT_AGENT_API_KEY=local`.
 
 ## Build
 
