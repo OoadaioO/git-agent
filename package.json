@@ -17,8 +17,7 @@
     "clean":"rm -rf dist",
     "pkg":"npm run clean && npm run build && npm run pack",
     "test": "npm run build && node dist/index.js --dry-run",
-    "dev": "npx tsx src/index.ts",
-    "install": "npm install -g ./dist/git-agent-1.0.0.tgz"
+    "dev": "npx tsx src/index.ts"
   },
   "author": "boxu",
   "license": "ISC",

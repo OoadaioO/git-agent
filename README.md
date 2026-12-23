@@ -86,6 +86,7 @@ Install the package globally from the tarball:
 
 ```bash
 npm install -g ./git-agent-1.0.0.tgz
+npm install -g ./git-agent-1.0.2.tgz --ignore-scripts # 覆盖失败的时候
 ```
 
 Verify the CLI:
